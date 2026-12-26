@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e"><meta name="description" content="Quản lý sản phẩm, nhà thuốc và đơn hàng">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png">
+<title>Dược Sĩ Sales</title>
+<style>
+:root{--green:#0f766e;--dark:#134e4a;--bg:#f3f7f6;--line:#dce7e5;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#163330}
+header{background:linear-gradient(120deg,#115e59,#0f766e);color:white;padding:20px 16px 16px;position:sticky;top:0;z-index:3}
+h1{font-size:21px;margin:0 0 4px}.sub{font-size:12px;opacity:.85}
+nav{display:flex;gap:7px;overflow:auto;padding:10px;background:white;position:sticky;top:83px;z-index:2;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:9px 13px;background:#e8f1ef;color:#24524d;font-weight:650}
+nav button.active{background:var(--green);color:white}
+main{max-width:900px;margin:auto;padding:14px 13px 90px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin:0 0 13px;box-shadow:0 2px 9px #0b3d3610}
+h2{font-size:18px;margin:0 0 12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8d5;border-radius:10px;font:inherit;background:white;color:#163330}
+label{display:block;font-size:13px;color:#526864;margin:9px 0 5px}
+button,.btn{border:0;border-radius:10px;background:var(--green);color:white;padding:10px 13px;font:600 14px system-ui;cursor:pointer}
+button.secondary{background:#e6f0ee;color:#18534c}button.danger{background:#fee2e2;color:#991b1b}
+button.small{padding:7px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stat{padding:13px;border-radius:13px;background:#eaf5f2}.stat b{display:block;font-size:21px;color:#0f625b}
+.product{display:grid;grid-template-columns:72px 1fr;gap:11px;padding:11px 0;border-bottom:1px solid #edf2f1}
+.product:last-child{border:0}.photo{width:72px;height:72px;object-fit:cover;border-radius:10px;background:#edf3f2}
+.name{font-weight:750}.muted{color:var(--muted);font-size:12px}.price{font-weight:750;color:#0f766e;margin-top:4px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.hidden{display:none!important}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+footer{font-size:11px;color:#64748b;text-align:center;padding:15px}
+@media(max-width:420px){.two{grid-template-columns:1fr}header{padding-top:16px}}
+</style></head>
+<body>
+<header><h1>🌿 Dược Sĩ Sales</h1><div class="sub">Trợ lý quản lý sản phẩm & chăm sóc nhà thuốc</div></header>
+<nav id="nav">
+<button class="active" data-tab="home">Tổng quan</button><button data-tab="products">Sản phẩm</button><button data-tab="customers">Nhà thuốc</button><button data-tab="orders">Lên đơn</button><button data-tab="report">Báo cáo</button><button data-tab="backup">Sao lưu</button>
+</nav>
+<main>
+<section id="home" class="tab">
+<div class="grid">
+<div class="stat"><span class="muted">Sản phẩm</span><b id="sProducts">0</b></div>
+<div class="stat"><span class="muted">Nhà thuốc</span><b id="sCustomers">0</b></div>
+<div class="stat"><span class="muted">Đơn hàng</span><b id="sOrders">0</b></div>
+<div class="stat"><span class="muted">Doanh số</span><b id="sRevenue">0đ</b></div>
+</div>
+<div class="panel" style="margin-top:13px"><h2>Chào mừng bạn!</h2><p class="muted">Quản lý danh mục, lưu ảnh sản phẩm, tạo đơn và theo dõi doanh số ngay trên điện thoại.</p><button onclick="showTab('products')">Mở danh mục sản phẩm</button></div>
+<div class="panel"><h2>Ghi chú sử dụng</h2><p class="muted">Dữ liệu được lưu trên trình duyệt của thiết bị này. Hãy xuất bản sao lưu định kỳ và trước khi đổi điện thoại hoặc xóa dữ liệu trình duyệt.</p></div>
+</section>
+
+<section id="products" class="tab hidden">
+<div class="panel"><div class="row between"><h2>Danh mục sản phẩm</h2><button onclick="openProduct()">+ Thêm sản phẩm</button></div>
+<input id="pSearch" placeholder="Tìm tên sản phẩm..." oninput="renderProducts()">
+<label>Nhóm sản phẩm</label><select id="pFilter" onchange="renderProducts()"><option value="">Tất cả nhóm</option></select>
+<div id="productList"></div></div>
+</section>
+
+<section id="customers" class="tab hidden">
+<div class="panel"><div class="row between"><h2>Nhà thuốc / Khách hàng</h2><button onclick="openCustomer()">+ Thêm</button></div><div id="customerList"></div></div>
+</section>
+
+<section id="orders" class="tab hidden">
+<div class="panel"><h2>Tạo đơn hàng</h2>
+<label>Nhà thuốc</label><select id="oCustomer"></select>
+<label>Sản phẩm</label><select id="oProduct"></select>
+<div class="two"><div><label>Số lượng</label><input id="oQty" type="number" min="1" value="1"></div><div><label>Đơn giá (đ)</label><input id="oPrice" type="number" min="0"></div></div>
+<button style="margin-top:12px" onclick="addOrder()">Lưu đơn hàng</button><p class="muted">Không áp dụng chiết khấu. Giá nhập chưa có nên chưa tính lợi nhuận.</p></div>
+<div class="panel"><h2>Lịch sử đơn hàng</h2><div id="orderList"></div></div>
+</section>
+
+<section id="report" class="tab hidden">
+<div class="panel"><h2>Báo cáo doanh số</h2><div class="grid"><div class="stat"><span class="muted">Tổng doanh số</span><b id="rRevenue">0đ</b></div><div class="stat"><span class="muted">Số đơn</span><b id="rCount">0</b></div></div><p class="muted">Lợi nhuận: Chưa đủ dữ liệu vì chưa có giá nhập.</p></div>
+</section>
+
+<section id="backup" class="tab hidden">
+<div class="panel"><h2>Sao lưu dữ liệu</h2><p class="muted">Xuất toàn bộ sản phẩm, ảnh, nhà thuốc và đơn hàng thành một tệp JSON. Cất tệp ở nơi an toàn.</p><button onclick="exportData()">Tải bản sao lưu</button>
+<hr><label>Khôi phục từ tệp sao lưu JSON</label><input type="file" id="importFile" accept="application/json"><button class="secondary" style="margin-top:9px" onclick="importData()">Khôi phục dữ liệu</button></div>
+<div class="panel"><h2>Cài ứng dụng</h2><p class="muted">Trên iPhone: mở đường dẫn ứng dụng bằng Safari → Chia sẻ → Thêm vào MH chính. Trên Android: mở bằng Chrome → Cài đặt ứng dụng / Add to Home screen.</p></div>
+</section>
+<footer>Dược Sĩ Sales • Bản PWA thử nghiệm • Dữ liệu lưu trên thiết bị</footer>
+</main>
+
+<dialog id="productDlg" style="border:0;border-radius:16px;width:min(94%,520px);padding:18px">
+<h2 id="pDlgTitle">Thêm sản phẩm</h2><input type="hidden" id="pId">
+<label>Tên sản phẩm</label><input id="pName" placeholder="Tên sản phẩm">
+<div class="two"><div><label>Giá bán (đ)</label><input id="pSale" type="number" min="0"></div><div><label>Giá nhập (đ)</label><input id="pCost" type="number" min="0" placeholder="Để trống nếu chưa có"></div></div>
+<label>Nhóm sản phẩm</label><input id="pCategory" list="categories" placeholder="Ví dụ: Phụ khoa"><datalist id="categories"><option>Phụ khoa</option><option>Nhi khoa</option><option>Tiêu hóa</option><option>Hô hấp</option><option>Dị ứng</option><option>Vitamin</option><option>Tiểu đường</option><option>Khác</option></datalist>
+<label>Ghi chú</label><textarea id="pNote" rows="2"></textarea>
+<label>Ảnh sản phẩm (có thể chọn nhiều ảnh)</label><input id="pImages" type="file" accept="image/*" multiple>
+<div id="pImagePreview" class="row"></div><p class="muted">Tối đa 5 ảnh/sản phẩm. Ảnh được lưu trong bộ nhớ của trình duyệt trên thiết bị này.</p>
+<div class="row between" style="margin-top:15px"><button class="secondary" onclick="productDlg.close()">Hủy</button><button onclick="saveProduct()">Lưu sản phẩm</button></div>
+</dialog>
+
+<dialog id="customerDlg" style="border:0;border-radius:16px;width:min(94%,480px);padding:18px">
+<h2 id="cDlgTitle">Thêm nhà thuốc</h2><input type="hidden" id="cId">
+<label>Tên nhà thuốc</label><input id="cName">
+<label>Người liên hệ</label><input id="cContact">
+<label>Số điện thoại</label><input id="cPhone" inputmode="tel">
+<label>Địa chỉ</label><input id="cAddress">
+<label>Ghi chú chăm sóc</label><textarea id="cNote" rows="2"></textarea>
+<div class="row between" style="margin-top:15px"><button class="secondary" onclick="customerDlg.close()">Hủy</button><button onclick="saveCustomer()">Lưu</button></div>
+</dialog>
+<script>
+const initialProducts=[
+{name:"DAPAGLIFLOZIN 10mg",sale:11000,category:"Tiểu đường"},
+{name:"CLINDACIN 2%",sale:80000,category:"Phụ khoa"},
+{name:"GYNOCAPS",sale:180000,category:"Phụ khoa"},
+{name:"ALESOF",sale:52000,category:"Dị ứng"},
+{name:"SIRO BỔ TỲ ABIPHA",sale:160000,category:"Nhi khoa"},
+{name:"TÙNG LỘC HELIX",sale:188000,category:"Hô hấp"},
+{name:"LYSINKID-CA",sale:450000,category:"Nhi khoa"},
+{name:"D-VITUM FORTE OSTEO",sale:600000,category:"Vitamin"},
+{name:"MENTOT-F",sale:160000,category:"Tiêu hóa"},
+{name:"ENERUGI",sale:295000,category:"Nhi khoa"}
+];
+const $=id=>document.getElementById(id); const money=n=>(Number(n)||0).toLocaleString("vi-VN")+"đ";
+let db={products:[],customers:[],orders:[]}, editingImages=[];
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open("DuocSiSalesDB",1);r.onupgradeneeded=()=>r.result.createObjectStore("data");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function persist(){try{let d=await openDB();let tx=d.transaction("data","readwrite");tx.objectStore("data").put(db,"main");tx.oncomplete=()=>d.close()}catch(e){alert("Không lưu được dữ liệu: "+e)}}
+async function load(){try{let d=await openDB();let req=d.transaction("data").objectStore("data").get("main");req.onsuccess=()=>{if(req.result)db=req.result;else{db.products=initialProducts.map((p,i)=>({...p,id:"p"+(i+1),cost:"",images:[],note:""}));persist()}refresh();d.close()}}catch(e){db.products=initialProducts.map((p,i)=>({...p,id:"p"+i,cost:"",images:[],note:""}));refresh()}}
+function showTab(tab){document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$(tab).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));refresh()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function refresh(){renderProducts();renderCustomers();renderOrders();renderStats();fillOrderSelects();fillFilter()}
+function fillFilter(){let cats=[...new Set(db.products.map(p=>p.category).filter(Boolean))];let el=$("pFilter"),v=el.value;el.innerHTML='<option value="">Tất cả nhóm</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join("");el.value=v}
+function renderProducts(){let q=$("pSearch").value.toLowerCase(),f=$("pFilter").value;let a=db.products.filter(p=>p.name.toLowerCase().includes(q)&&(!f||p.category===f));$("productList").innerHTML=a.length?a.map(p=>`<div class="product"><img class="photo" src="${p.images?.[0]||''}" onerror="this.style.visibility='hidden'"><div><div class="name">${esc(p.name)}</div><div class="muted">${esc(p.category||"Chưa phân nhóm")}</div><div class="price">${money(p.sale)}</div><div class="muted">Giá nhập: ${p.cost?money(p.cost):"Chưa cập nhật"}</div><div class="actions"><button class="small secondary" onclick="editProduct('${p.id}')">Sửa</button><button class="small danger" onclick="deleteProduct('${p.id}')">Xóa</button></div></div></div>`).join(""):'<div class="empty">Chưa có sản phẩm phù hợp.</div>'}
+function openProduct(){ $("pId").value="";["pName","pSale","pCost","pCategory","pNote"].forEach(x=>$(x).value="");$("pImages").value="";editingImages=[];$("pImagePreview").innerHTML="";$("pDlgTitle").textContent="Thêm sản phẩm";$("productDlg").showModal()}
+function editProduct(id){let p=db.products.find(x=>x.id===id);if(!p)return;$("pId").value=id;$("pName").value=p.name;$("pSale").value=p.sale;$("pCost").value=p.cost||"";$("pCategory").value=p.category;$("pNote").value=p.note||"";editingImages=[...(p.images||[])];$("pImages").value="";previewImages();$("pDlgTitle").textContent="Sửa sản phẩm";$("productDlg").showModal()}
+$("pImages").addEventListener("change",async e=>{for(let file of [...e.target.files]){if(editingImages.length>=5)break;let data=await new Promise(res=>{let r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(file)});editingImages.push(data)}previewImages()});
+function previewImages(){$("pImagePreview").innerHTML=editingImages.map((src,i)=>`<div><img src="${src}" style="width:55px;height:55px;object-fit:cover;border-radius:8px"><br><button class="small danger" onclick="removeImage(${i})">Bỏ</button></div>`).join("")}
+function removeImage(i){editingImages.splice(i,1);previewImages()}
+async function saveProduct(){let name=$("pName").value.trim();if(!name){alert("Vui lòng nhập tên sản phẩm");return}let id=$("pId").value||"p"+Date.now(),old=db.products.find(p=>p.id===id);let p={id,name,sale:Number($("pSale").value)||0,cost:$("pCost").value?Number($("pCost").value):"",category:$("pCategory").value.trim()||"Khác",note:$("pNote").value,images:editingImages};if(old)db.products=db.products.map(x=>x.id===id?p:x);else db.products.unshift(p);await persist();$("productDlg").close();refresh()}
+async function deleteProduct(id){if(confirm("Xóa sản phẩm này?")){db.products=db.products.filter(p=>p.id!==id);await persist();refresh()}}
+function openCustomer(){["cId","cName","cContact","cPhone","cAddress","cNote"].forEach(x=>$(x).value="");$("cDlgTitle").textContent="Thêm nhà thuốc";$("customerDlg").showModal()}
+function editCustomer(id){let c=db.customers.find(x=>x.id===id);if(!c)return;$("cId").value=id;$("cName").value=c.name;$("cContact").value=c.contact||"";$("cPhone").value=c.phone||"";$("cAddress").value=c.address||"";$("cNote").value=c.note||"";$("cDlgTitle").textContent="Sửa nhà thuốc";$("customerDlg").showModal()}
+async function saveCustomer(){let name=$("cName").value.trim();if(!name){alert("Nhập tên nhà thuốc");return}let id=$("cId").value||"c"+Date.now(),c={id,name,contact:$("cContact").value,phone:$("cPhone").value,address:$("cAddress").value,note:$("cNote").value};let i=db.customers.findIndex(x=>x.id===id);if(i>=0)db.customers[i]=c;else db.customers.unshift(c);await persist();$("customerDlg").close();refresh()}
+function renderCustomers(){$("customerList").innerHTML=db.customers.length?db.customers.map(c=>`<div class="product"><div class="photo" style="display:grid;place-items:center;font-size:26px">🏪</div><div><div class="name">${esc(c.name)}</div><div class="muted">${esc(c.contact||"")} ${esc(c.phone||"")}</div><div class="muted">${esc(c.address||"")}</div><div class="muted">${esc(c.note||"")}</div><div class="actions"><button class="small secondary" onclick="editCustomer('${c.id}')">Sửa</button><button class="small danger" onclick="deleteCustomer('${c.id}')">Xóa</button></div></div></div>`).join(""):'<div class="empty">Chưa có nhà thuốc. Hãy thêm khách hàng đầu tiên.</div>'}
+async function deleteCustomer(id){if(confirm("Xóa nhà thuốc này?")){db.customers=db.customers.filter(c=>c.id!==id);await persist();refresh()}}
+function fillOrderSelects(){$("oCustomer").innerHTML=db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");$("oProduct").innerHTML=db.products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.sale)}</option>`).join("");let p=db.products.find(p=>p.id===$("oProduct").value)||db.products[0];if(p)$("oPrice").value=p.sale}
+$("oProduct").onchange=()=>{let p=db.products.find(p=>p.id===$("oProduct").value);if(p)$("oPrice").value=p.sale};
+async function addOrder(){let c=db.customers.find(c=>c.id===$("oCustomer").value),p=db.products.find(p=>p.id===$("oProduct").value),qty=Number($("oQty").value),price=Number($("oPrice").value);if(!c||!p){alert("Cần có nhà thuốc và sản phẩm trước khi lên đơn");return}if(qty<1||price<0){alert("Kiểm tra số lượng và đơn giá");return}db.orders.unshift({id:"o"+Date.now(),customer:c.name,product:p.name,qty,price,total:qty*price,date:new Date().toISOString()});await persist();refresh();alert("Đã lưu đơn hàng")}
+function renderOrders(){$("orderList").innerHTML=db.orders.length?db.orders.map(o=>`<div style="padding:10px 0;border-bottom:1px solid #edf2f1"><b>${esc(o.customer)}</b><div>${esc(o.product)} × ${o.qty}</div><div class="price">${money(o.total)}</div><div class="muted">${new Date(o.date).toLocaleString("vi-VN")}</div><button class="small danger" onclick="deleteOrder('${o.id}')">Xóa đơn</button></div>`).join(""):'<div class="empty">Chưa có đơn hàng.</div>'}
+async function deleteOrder(id){if(confirm("Xóa đơn hàng?")){db.orders=db.orders.filter(o=>o.id!==id);await persist();refresh()}}
+function renderStats(){let rev=db.orders.reduce((s,o)=>s+o.total,0);$("sProducts").textContent=db.products.length;$("sCustomers").textContent=db.customers.length;$("sOrders").textContent=db.orders.length;$("sRevenue").textContent=money(rev);$("rRevenue").textContent=money(rev);$("rCount").textContent=db.orders.length}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function exportData(){let blob=new Blob([JSON.stringify(db)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="duoc-si-sales-sao-luu-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href)}
+async function importData(){let f=$("importFile").files[0];if(!f){alert("Chọn tệp JSON trước");return}try{let x=JSON.parse(await f.text());if(!Array.isArray(x.products)||!Array.isArray(x.customers)||!Array.isArray(x.orders))throw Error();if(!confirm("Khôi phục sẽ thay dữ liệu hiện tại. Tiếp tục?"))return;db=x;await persist();refresh();alert("Đã khôi phục dữ liệu")}catch(e){alert("Tệp sao lưu không hợp lệ")}}
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+load();
+</script></body></html>
